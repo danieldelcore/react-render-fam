@@ -25,9 +25,32 @@ Start with the question your UI needs to answer. If you're asking “can this pe
 
 ## Try the v2 beta
 
-The examples use React 18.2+ or 19 and ES modules. To try this source checkout with Node 24, run `npm ci` and `npm run dev`. To use it in a separate app, run `npm pack` here and install the resulting file in your app with `npm install /path/to/react-render-fam-2.0.0-beta.1.tgz`.
+The examples use React 18.2+ or 19 and ES modules. To try this source checkout with Node 24, run `npm ci` and `npm run dev`. To use it in a separate app, run `npm pack` here and install the resulting file in your app with `npm install /path/to/react-render-fam-2.0.0-beta.2.tgz`.
 
-Import rendering helpers and types from `react-render-fam`. The inspector and tooling have separate entry points shown below. The examples use TypeScript with strict null checks. In JavaScript, leave out the types.
+## Import just what you use
+
+Use named imports from the package root when your bundler removes unused exports. If you're running native ESM or want to limit which modules a development server loads, import directly from a subpath.
+
+```tsx
+import { If } from 'react-render-fam/if';
+import { Match, type Cases } from 'react-render-fam/match';
+import { Switch, Case, Default } from 'react-render-fam/switch';
+```
+
+For example, `react-render-fam/if` loads only If and the React JSX runtime, even without tree-shaking. The subpaths expose the same named exports as their parent entry points, so you can mix both styles. Each path below follows `react-render-fam`.
+
+| Subpath | Named exports |
+| --- | --- |
+| `/if`, `/show`, `/match` | `If`, `Show`, `Match` respectively. The match module also exports the `Cases` type. |
+| `/switch` | `Switch`, `Case`, `Default`. You can also import the last two from `/case` and `/default`. |
+| `/omit`, `/sort`, `/for` | `Omit`, `Sort`, `For` respectively |
+| `/async-state` | `AsyncState` and the `QueryState` type |
+| `/from-tan-stack`, `/from-swr` | `fromTanStack`, `fromSWR` respectively |
+| `/define-states` | `defineStates` and the `Fixtures` type |
+| `/state-inspector` | `StateInspector`, also available from `/devtools` |
+| `/generate-csf`, `/state-coverage`, `/state-manifest` | `generateCSF`, `stateCoverage`, `stateManifest` respectively. All three are also available from `/tooling`. |
+
+The examples use TypeScript with strict null checks. In JavaScript, leave out the types.
 
 ## Choosing what to show
 

@@ -1,4 +1,4 @@
-import { Match, type Cases } from "./core.js";
+import { Match, type Cases } from "./match.js";
 type State = { status: string };
 export type Fixtures<S extends State> = {
     [K in S["status"]]: Extract<S, { status: K }>;

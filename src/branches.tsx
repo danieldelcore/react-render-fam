@@ -1,14 +1,10 @@
 import { Children, isValidElement, type ReactNode } from "react";
-type Branch = { children: ReactNode | (() => ReactNode) };
-function evaluate({ children }: Branch) {
-    return typeof children === "function" ? children() : children;
-}
-export function Case(props: Branch & { when: boolean }) {
-    return props.when ? <>{evaluate(props)}</> : null;
-}
-export function Default(props: Branch) {
-    return <>{evaluate(props)}</>;
-}
+import { evaluate, type Branch } from "./branch.js";
+import { Case } from "./case.js";
+import { Default } from "./default.js";
+
+export { Case, Default };
+
 export function Switch({ children }: { children: ReactNode }) {
     let fallback: Branch | undefined;
     for (const child of Children.toArray(children)) {

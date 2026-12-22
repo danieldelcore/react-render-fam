@@ -1,6 +1,6 @@
 {
     "name": "react-render-fam",
-    "version": "2.0.0-beta.1",
+    "version": "2.0.0-beta.2",
     "description": "Type-safe conditional rendering and previewable UI states for React",
     "author": "Daniel Del Core",
     "repository": "github:danieldelcore/react-render-fam",
@@ -12,7 +12,24 @@
     "exports": {
         ".": "./dist/index.js",
         "./devtools": "./dist/devtools.js",
-        "./tooling": "./dist/tooling.js"
+        "./tooling": "./dist/tooling.js",
+        "./if": "./dist/if.js",
+        "./show": "./dist/show.js",
+        "./match": "./dist/match.js",
+        "./for": "./dist/for.js",
+        "./omit": "./dist/omit.js",
+        "./sort": "./dist/sort.js",
+        "./switch": "./dist/branches.js",
+        "./case": "./dist/case.js",
+        "./default": "./dist/default.js",
+        "./async-state": "./dist/async.js",
+        "./define-states": "./dist/states.js",
+        "./from-tan-stack": "./dist/from-tan-stack.js",
+        "./from-swr": "./dist/from-swr.js",
+        "./state-inspector": "./dist/devtools.js",
+        "./state-manifest": "./dist/state-manifest.js",
+        "./state-coverage": "./dist/state-coverage.js",
+        "./generate-csf": "./dist/generate-csf.js"
     },
     "files": [
         "dist"
@@ -27,7 +44,7 @@
         "visual": "playwright test",
         "storybook": "storybook dev -p 6006",
         "stories": "storybook build",
-        "check": "npm run generate && npm run typecheck && npm test && node scripts/compiler.mjs && npm run size && npm run docs",
+        "check": "npm run generate && node scripts/subpaths.mjs && npm run typecheck && npm test && node scripts/compiler.mjs && npm run size && npm run docs",
         "generate": "npm run build && node scripts/generate.mjs",
         "prestories": "npm run generate",
         "prestorybook": "npm run generate",
