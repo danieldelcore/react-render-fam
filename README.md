@@ -1,136 +1,155 @@
 # react-render-fam
 
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md#pull-requests)
+Type-safe control flow and previewable UI states for React 18.2+ and 19.
+ES modules, generated TypeScript declarations, and no runtime dependencies beyond React.
 
-A family of 🔥 components to make conditional rendering in React kool again.
+**v2 beta, local development.** Use Node 24 and npm. Run `npm ci`, then
+`npm run dev` for the interactive examples. To try this branch in another app,
+run `npm pack` and install the resulting .tgz file there.
 
-![preview](static/preview.png)
+## Make every state explicit
 
-## Installation
+Use a discriminated union with one literal string per variant. Adding a variant
+makes every incomplete case map a type error.
 
-**npm:** `$ npm install --save react-render-fam`
+```tsx
+import { Match, defineStates } from 'react-render-fam';
 
-_or_
+type State =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; name: string };
 
-**Yarn:** `$ yarn add react-render-fam`
-
-## Usage
-
-### `<If> `
-
-Conditionally renders the children nodes when the predicate(s) return `true`.
-
-**Props:**
-
-- `predicate` A boolean expression
-
-**Example:**
-
-```jsx
-import { If } from 'react-render-fam';
-
-function shouldISayHello() {
-    return true;
+function Profile({ state }: { state: State }) {
+  return <Match value={state} by="status" cases={{
+    loading: () => <p>Loading…</p>,
+    error: ({ message }) => <p role="alert">{message}</p>,
+    ready: ({ name }) => <h2>{name}</h2>,
+  }} />;
 }
-
-<If predicate={shouldISayHello()}>
-    <p>Hello World!</p>
-</If>
 ```
 
-### `<Omit>`
+Only the selected callback runs. Keep callbacks pure. Render a child component
+if a branch needs hooks. Unrecognized runtime values throw, so validate external data first.
 
-Renders a subset of elements which return truthy for all supplied predicates.
+For a reusable view with previews, move the same map into a module-level definition.
 
-**Props:**
+```tsx
+export const ProfileView = defineStates<State>()({
+  loading: () => <p>Loading…</p>,
+  error: ({ message }) => <p role="alert">{message}</p>,
+  ready: ({ name }) => <h2>{name}</h2>,
+});
 
-- `predicates` A function **or** an array of functions. Current value is passed to each predicate for evaluation
-- `values` An array of elements to be evaluated and rendered
-- `render` Called for every value that satisfies the supplied predicates
+// In the app
+<ProfileView state={{ status: 'ready', name: 'Alex' }} />;
 
-**Example:** Renders all values between 6 and 99
+// In a test
+render(ProfileView.preview('error', { message: 'Offline' }));
 
-```jsx
-import { Omit } from 'react-render-fam';
-
-const data = [
-    { id: 2, value: 1 },
-    { id: 3, value: 10 },
-    { id: 4, value: 20 },
-    { id: 5, value: 99 },
-    { id: 7, value: 2000 },
-];
-
-const greaterThanFive = ({ value }) => value > 5;
-const lessThanOneHundred = ({ value }) => value < 100;
-
-<Omit
-    values={data}
-    predicates={[
-        greaterThanFive,
-        lessThanOneHundred,
-    ]}
-    render={({ id, value }) => (
-        <p key={id}>{value}</p>
-    )}
-/>
-
+// In a Storybook CSF module with a default metadata export
+export const Loading = ProfileView.story('loading');
 ```
 
-### `<Sort>`
+### One fixture per state
 
-Sorts the elements in the order specified by the supplied comparison function. Internally uses [Array.prototype.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) to determine the correct order of elements.
+```tsx
+import { StateInspector } from 'react-render-fam/devtools';
 
-Defaults to ascending order if `compare` or `descending` props are omitted.
+export const stories = ProfileView.stories({
+  loading: { status: 'loading' },
+  error: { status: 'error', message: 'Offline' },
+  ready: { status: 'ready', name: 'Alex' },
+});
 
-**Props:**
-
-- `by` The key which is evaluated when comparing values
-- `compare` A user supplied comparison function. For more information on using `compare` please see: [Array.prototype.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort)
-- `descending` When supplied orders the elements in defending order (Assuming the comparison value is an `integer` or `string`)
-- `values` An array of objects to be compared and rendered
-- `render` A function used to render each sorted element  
-
-**Example:** Renders the list of names in alphabetical order
-
-```jsx
-import { Sort } from 'react-render-fam';
-
-const data = [
-    { name: 'Edward', id: 1 },
-    { name: 'Sharpe', id: 2 },
-    { name: 'And', id: 3 },
-    { name: 'The', id: 4 },
-    { name: 'Magnetic', id: 5 },
-    { name: 'Zeros', id: 6 },
-];
-
-const compare = (by, a, b) => {
-    const nameA = a[by].toUpperCase();
-    const nameB = b[by].toUpperCase();
-
-    if (nameA < nameB) {
-        return -1;
-    }
-
-    if (nameA > nameB) {
-        return 1;
-    }
-
-    return 0;
-};
-
-<Sort
-    values={data}
-    by="name"
-    compare={compare}
-    render={({ id, name }) => (
-        <p key={id}>{name}</p>
-    )}
-/>
-
+<StateInspector stories={stories} />;
 ```
 
-## License
+The inspector is an opt-in client component for local previews. It remounts the
+selected example. Keep fixtures and the inspector outside production entry points.
+The [directory example](demo/directory.tsx) uses the same states for all of these workflows.
 
-MIT © [Daniel Del Core](https://github.com/danieldelcore)
+| Workflow | How to use it |
+| --- | --- |
+| Storybook | Run `npm run storybook`. The [generator](scripts/generate.mjs) calls `generateCSF(title, modulePath, View.states)` to write static named exports referencing a module's exported `stories`. Regenerate after editing states. |
+| Visual tests | Run `npm run visual` after installing Playwright Chromium. The checked-in baselines use macOS with `LOCAL_CHROME=1`. Review changes before using `-- --update-snapshots`. |
+| Coverage | Call `stateCoverage(View, visited)` with successfully tested state names. Assert that `missing` is empty. This measures state visits, not code coverage. See [browser tests](visual/playground.spec.ts). |
+| AI and automation | Run `npm run generate` to produce [states.json](demo/states.json). Supply the JSON to a coding assistant with a request such as “Compare these views with the test suite and propose a test for each missing state.” Only component and state names are exported. No network call or API key is required. |
+
+Import `stateManifest`, `generateCSF` and `stateCoverage` from
+`react-render-fam/tooling`. Register more views with `stateManifest({ ProfileView, Directory })`.
+The example generator runs trusted local modules. It does not scan an application automatically.
+
+## Rendering helpers
+
+```tsx
+import { Show, For, Switch, Case, Default } from 'react-render-fam';
+
+<Show when={user} fallback={<Login />}>
+  {person => <Avatar src={person.avatar} />}
+</Show>;
+
+<For each={users} keyBy="id" filter={u => u.active} sortBy="name"
+     separator={<hr />} empty={<p>No active users</p>}>
+  {(user, { first, last, index }) => <UserCard user={user} />}
+</For>;
+
+<Switch>
+  <Case when={isAdmin}>{() => <Admin />}</Case>
+  <Case when={isMember}><Member /></Case>
+  <Default><Guest /></Default>
+</Switch>;
+```
+
+- Show treats false, null and undefined as absent. Zero and empty strings are present.
+  Use a callback for lazy evaluation and non-null narrowing.
+- For filters, sorts a copy, then calculates zero-based positions. Use a unique
+  stable string or numeric field or key function. Pass a comparator to sortBy for
+  locale-aware sorting, or use descending to reverse the comparison.
+- Switch checks direct Case children in order. Use one Default. Use callbacks
+  to defer expressions that would otherwise run before JSX reaches Switch.
+
+## Async data
+
+```tsx
+import { AsyncState, fromTanStack } from 'react-render-fam';
+
+<AsyncState state={fromTanStack(query)} idle="Waiting" loading="Loading…"
+  error={error => <p role="alert">{error.message}</p>} empty="No matches">
+  {(items, { refreshing, error }) => (
+    <section aria-busy={refreshing}>
+      {error && <p>Showing cached results</p>}
+      <Results items={items} />
+    </section>
+  )}
+</AsyncState>;
+```
+
+Use `fromSWR(result)` for SWR or pass a compatible query object directly.
+Only undefined means no data. Without data, errors precede loading and idle.
+Cached data stays visible while refreshing. Empty arrays use the optional empty
+slot. Supply `isEmpty` for another rule. The view never initiates a request.
+
+## Migrating from 1.x
+
+- If, Omit and Sort remain named exports. If now returns null when hidden.
+  Omit retains passing items and supplies original indices. For is the new
+  option when you want positions after filtering.
+- Sort orders numbers numerically and strings by JavaScript comparison.
+  A custom `compare(by, a, b)` still takes precedence over descending.
+  Both list helpers require render in TypeScript.
+- Replace UMD or CommonJS usage with ESM imports. Use modern TypeScript
+  with strict null checks. React 16 and 17 are outside the v2 peer range.
+- Core helpers support server rendering. Keep function props within one
+  server or client tree. Pass serializable data across a Server Component
+  boundary and define callbacks on the receiving side.
+
+## Development
+
+`npm run check` generates declarations, stories and the manifest, checks types,
+runs Vitest and a React Compiler transform smoke test, measures minified gzip
+size without React, and builds the playground. The core budget is under 1024
+bytes for Match, Show and For together. Run `npm run stories` for static
+Storybook and `npm run visual` separately for browser tests.
+
+MIT © Daniel Del Core

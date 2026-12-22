@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "name": "Directory",
+      "states": [
+        "loading",
+        "error",
+        "empty",
+        "ready"
+      ]
+    }
+  ]
+}
