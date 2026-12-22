@@ -1,6 +1,6 @@
 {
     "name": "react-render-fam",
-    "version": "2.0.0-beta.2",
+    "version": "2.0.0",
     "description": "Type-safe conditional rendering and previewable UI states for React",
     "author": "Daniel Del Core",
     "repository": "github:danieldelcore/react-render-fam",

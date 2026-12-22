@@ -17,7 +17,7 @@ function Playground() {
     return (
         <main>
             <header>
-                react-render-fam <small>v2 beta</small>
+                react-render-fam <small>v2</small>
             </header>
             <h1>One view, every state.</h1>
             <p>Change the inputs and watch the rendered output.</p>

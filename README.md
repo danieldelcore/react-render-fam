@@ -23,9 +23,15 @@ Start with the question your UI needs to answer. If you're asking “can this pe
 | Check which states your tests missed | [stateCoverage](#statecoverage) |
 | Share a list of views and states with other tools | [stateManifest](#statemanifest) |
 
-## Try the v2 beta
+## Installation
 
-The examples use React 18.2+ or 19 and ES modules. To try this source checkout with Node 24, run `npm ci` and `npm run dev`. To use it in a separate app, run `npm pack` here and install the resulting file in your app with `npm install /path/to/react-render-fam-2.0.0-beta.2.tgz`.
+```sh
+npm install react-render-fam
+```
+
+React Render Fam 2 supports React 18.2+ and 19 and uses ES modules. Upgrading? See [Moving from 1.x](#moving-from-1x).
+
+To run the playground from a source checkout, use Node 24 and run `npm ci`, then `npm run dev`.
 
 ## Import just what you use
 
